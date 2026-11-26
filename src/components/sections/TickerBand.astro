@@ -1,0 +1,22 @@
+---
+import { local, type Locale } from '../../i18n';
+import { tickerItems } from '../../data/standards';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const items = tickerItems.map((t) => local(lang, t));
+---
+
+<div data-marquee class="relative overflow-hidden border-y border-[var(--hairline)] py-4" aria-hidden="true">
+  <div data-marquee-track class="flex w-max items-center">
+    {items.map((t) => (
+      <span class="flex items-center gap-6 px-3 font-mono text-xs uppercase tracking-[0.3em] text-[var(--fg)]/55">
+        <span>{t}</span>
+        <span class="h-1 w-1 rounded-full bg-[var(--accent)]"></span>
+      </span>
+    ))}
+  </div>
+</div>

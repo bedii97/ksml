@@ -1,0 +1,188 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { getUI, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+  path: string;
+  isHome?: boolean;
+}
+
+const { lang, path, isHome = false } = Astro.props;
+const ui = getUI(lang);
+
+const navItems = [
+  { id: 'treatments', label: ui.nav.treatments },
+  { id: 'process', label: ui.nav.process },
+  { id: 'why', label: ui.nav.why },
+  { id: 'blog', label: ui.nav.blog },
+  { id: 'contact', label: ui.nav.contact },
+];
+
+const anchor = (id: string) => (isHome ? `#${id}` : `/${lang}#${id}`);
+const homeHref = `/${lang}`;
+---
+
+<header data-header class="fixed inset-x-0 top-0 z-50">
+  <div class="container-lux relative z-20 flex h-[72px] items-center justify-between gap-4">
+    <!-- Wordmark -->
+    <a href={homeHref} class="group flex shrink-0 items-center gap-2.5" aria-label="KSMileStudio">
+      <span class="grid h-9 w-9 place-items-center rounded-[10px] border border-[var(--hairline)] font-display text-lg font-semibold text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]">
+        KS
+      </span>
+      <span class="text-[15px] font-semibold tracking-tight text-[var(--fg)]">
+        KSMile<span class="font-display text-[16px] italic text-[var(--accent)]">Studio</span>
+      </span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="hidden items-center gap-7 lg:flex" aria-label="Primary">
+      {navItems.map((item) => (
+        <a
+          href={anchor(item.id)}
+          class="relative text-[13px] font-medium tracking-wide text-[var(--fg)]/80 transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-[var(--accent)] after:transition-all after:duration-300 hover:text-[var(--fg)] hover:after:w-full"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Right controls -->
+    <div class="flex items-center gap-2.5">
+      <div class="hidden sm:block">
+        <LanguageSwitcher lang={lang} path={path} />
+      </div>
+      <ThemeToggle label={ui.a11y.themeToggle} />
+      <a
+        href={anchor('contact')}
+        data-magnetic="0.4"
+        class="group hidden items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[13px] font-semibold text-[#0a0b0e] transition-all duration-300 hover:shadow-[0_10px_34px_var(--glow)] md:inline-flex"
+      >
+        <span class="hidden xl:inline">{ui.nav.cta}</span>
+        <Icon name="arrow-right" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+      </a>
+
+      <!-- Mobile menu toggle -->
+      <button
+        type="button"
+        data-mobile-toggle
+        data-label-open={ui.a11y.openMenu}
+        data-label-close={ui.a11y.closeMenu}
+        aria-label={ui.a11y.openMenu}
+        class="grid h-10 w-10 place-items-center rounded-full border border-[var(--hairline)] text-[var(--fg)] lg:hidden"
+      >
+        <Icon name="menu" class="h-5 w-5" data-icon-menu />
+        <Icon name="close" class="h-5 w-5" data-icon-close />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div
+    data-mobile-menu
+    class="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between bg-[var(--bg)] px-6 pb-10 pt-24 opacity-0 transition-all duration-500 lg:hidden"
+    aria-hidden="true"
+  >
+    <nav class="flex flex-col gap-2" aria-label="Mobile">
+      {navItems.map((item, i) => (
+        <a
+          href={anchor(item.id)}
+          data-mobile-link
+          class="flex items-center justify-between border-b border-[var(--hairline)] py-4"
+          style={`transition-delay:${i * 40}ms`}
+        >
+          <span class="font-display text-3xl font-medium text-[var(--fg)]">{item.label}</span>
+          <Icon name="arrow-up-right" class="h-5 w-5 text-[var(--accent)]" />
+        </a>
+      ))}
+    </nav>
+    <div class="flex items-center justify-between gap-4">
+      <LanguageSwitcher lang={lang} path={path} />
+      <a
+        href={anchor('contact')}
+        class="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[#0a0b0e]"
+      >
+        {ui.nav.cta}
+        <Icon name="arrow-right" class="h-4 w-4" />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector('[data-header]');
+  const toggle = document.querySelector<HTMLElement>('[data-mobile-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+  const links = document.querySelectorAll<HTMLElement>('[data-mobile-link]');
+
+  let open = false;
+  function setMenu(state: boolean) {
+    open = state;
+    header?.classList.toggle('menu-open', state);
+    menu?.classList.toggle('opacity-0', !state);
+    menu?.classList.toggle('pointer-events-none', !state);
+    menu?.setAttribute('aria-hidden', String(!state));
+    if (toggle) {
+      toggle.setAttribute('aria-label', state ? toggle.dataset.labelClose || '' : toggle.dataset.labelOpen || '');
+    }
+    document.body.style.overflow = state ? 'hidden' : '';
+  }
+
+  toggle?.addEventListener('click', () => setMenu(!open));
+  links.forEach((l) => l.addEventListener('click', () => setMenu(false)));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+</script>
+
+<style>
+  [data-header] {
+    border-bottom: 1px solid transparent;
+  }
+  /* Glass effect lives on a pseudo-element so the header itself never gets a
+     `backdrop-filter` containing block (which would break the fixed mobile menu). */
+  [data-header]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--glass);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid var(--glass-border);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-lux);
+  }
+  [data-header].is-scrolled::before,
+  [data-header].menu-open::before {
+    opacity: 1;
+  }
+
+  [data-mobile-menu] {
+    height: 100dvh;
+  }
+  [data-icon-close] {
+    display: none;
+  }
+  [data-header].menu-open [data-icon-menu] {
+    display: none;
+  }
+  [data-header].menu-open [data-icon-close] {
+    display: block;
+  }
+
+  [data-mobile-link] {
+    transform: translateY(16px);
+    opacity: 0;
+    transition:
+      opacity 0.5s var(--ease-lux),
+      transform 0.5s var(--ease-lux);
+  }
+  [data-header].menu-open [data-mobile-link] {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>

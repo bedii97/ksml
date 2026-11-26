@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-magnetic="0.45"
+  aria-label={label}
+  title={label}
+  class:list={[
+    'group relative grid h-10 w-10 place-items-center rounded-full border border-[var(--hairline)]',
+    'text-[var(--fg)] transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)]',
+  ]}
+>
+  <Icon name="moon" class="h-4 w-4 transition-transform duration-500 group-hover:rotate-12 dark:hidden" />
+  <Icon name="sun" class="hidden h-4 w-4 transition-transform duration-500 group-hover:rotate-90 dark:block" />
+</button>

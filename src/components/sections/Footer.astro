@@ -1,0 +1,117 @@
+---
+import Icon from '../ui/Icon.astro';
+import { getUI, local, type Locale } from '../../i18n';
+import { verticals } from '../../data/verticals';
+import { site } from '../../data/site';
+
+interface Props {
+  lang: Locale;
+  isHome?: boolean;
+}
+
+const { lang, isHome = false } = Astro.props;
+const ui = getUI(lang);
+const year = new Date().getFullYear();
+
+const anchor = (id: string) => (isHome ? `#${id}` : `/${lang}#${id}`);
+const navLinks = [
+  { id: 'treatments', label: ui.nav.treatments },
+  { id: 'process', label: ui.nav.process },
+  { id: 'why', label: ui.nav.why },
+  { id: 'blog', label: ui.nav.blog },
+  { id: 'contact', label: ui.nav.contact },
+];
+
+const socials = [
+  { icon: 'instagram', href: site.socials.instagram, label: 'Instagram' },
+  { icon: 'linkedin', href: site.socials.linkedin, label: 'LinkedIn' },
+];
+---
+
+<footer class="relative border-t border-[var(--hairline)] pt-20">
+  <div class="container-lux">
+    <div class="grid gap-12 pb-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <!-- Brand -->
+      <div class="max-w-sm">
+        <a href={`/${lang}`} class="flex items-center gap-2.5">
+          <span class="grid h-10 w-10 place-items-center rounded-[10px] border border-[var(--hairline)] font-display text-lg font-semibold text-[var(--accent)]">
+            KS
+          </span>
+          <span class="text-base font-semibold tracking-tight text-[var(--fg)]">
+            KSMile<span class="font-display italic text-[var(--accent)]">Studio</span>
+          </span>
+        </a>
+        <p class="mt-5 text-sm leading-relaxed text-[var(--fg)]/60">{ui.footer.tagline}</p>
+        <div class="mt-6 flex items-center gap-3">
+          {socials.map((s) => (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.label}
+              class="grid h-10 w-10 place-items-center rounded-full border border-[var(--hairline)] text-[var(--fg)]/70 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Icon name={s.icon} class="h-4 w-4" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Navigate -->
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--accent)]">{ui.footer.navTitle}</p>
+        <ul class="mt-5 space-y-3">
+          {navLinks.map((l) => (
+            <li>
+              <a href={anchor(l.id)} class="text-sm text-[var(--fg)]/65 transition-colors hover:text-[var(--accent)]">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Verticals -->
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--accent)]">{ui.footer.treatmentsTitle}</p>
+        <ul class="mt-5 space-y-3">
+          {verticals.map((v) => (
+            <li>
+              <a href={anchor('treatments')} class="text-sm text-[var(--fg)]/65 transition-colors hover:text-[var(--accent)]">
+                {local(lang, v.name)}
+              </a>
+            </li>
+          ))}
+          <li class="text-sm text-[var(--fg)]/40">{ui.treatments.tagSoon} — {local(lang, { en: 'Plastic Surgery & more', tr: 'Plastik Cerrahi ve fazlası' })}</li>
+        </ul>
+      </div>
+
+      <!-- Legal -->
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--accent)]">{ui.footer.legalTitle}</p>
+        <ul class="mt-5 space-y-3">
+          {[
+            { label: ui.footer.privacy, href: '#' },
+            { label: ui.footer.terms, href: '#' },
+            { label: ui.footer.cookies, href: '#' },
+          ].map((l) => (
+            <li>
+              <a href={l.href} class="text-sm text-[var(--fg)]/65 transition-colors hover:text-[var(--accent)]">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Legal / bottom -->
+    <div class="border-t border-[var(--hairline)] py-8">
+      <p class="max-w-3xl text-xs leading-relaxed text-[var(--fg)]/45">{ui.footer.disclaimer}</p>
+      <div class="mt-6 flex flex-col gap-2 text-xs text-[var(--fg)]/50 sm:flex-row sm:items-center sm:justify-between">
+        <p>© {year} KSMileStudio. {ui.footer.rights}</p>
+        <p class="font-mono uppercase tracking-[0.18em]">{ui.footer.madeIn}</p>
+      </div>
+    </div>
+  </div>
+</footer>

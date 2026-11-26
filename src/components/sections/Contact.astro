@@ -1,0 +1,252 @@
+---
+import Icon from '../ui/Icon.astro';
+import { getUI, type Locale } from '../../i18n';
+import { site, waLink } from '../../data/site';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = getUI(lang);
+
+const locationText = lang === 'tr' ? 'İstanbul · Antalya, Türkiye' : 'Istanbul · Antalya, Türkiye';
+
+const channels = [
+  { icon: 'chat', label: ui.contact.channels.whatsapp, value: site.phoneDisplay, href: waLink(ui.whatsapp.message) },
+  { icon: 'mail', label: ui.contact.channels.email, value: site.email, href: `mailto:${site.email}` },
+  { icon: 'phone', label: ui.contact.channels.phone, value: site.phoneDisplay, href: `tel:${site.phoneHref}` },
+  { icon: 'pin', label: ui.contact.channels.location, value: locationText, href: null },
+];
+
+// Localized strings + templates consumed by the client-side form script.
+const requiredText = ui.contact.form.required;
+const phoneInvalidText = ui.contact.form.phoneInvalid;
+const waTemplate =
+  lang === 'tr'
+    ? 'Merhaba KSMileStudio, ben {name}. Ücretsiz bir ön görüşme talep etmek istiyorum ({vertical}).'
+    : 'Hello KSMileStudio, I am {name}. I would like a free consultation ({vertical}).';
+
+const fieldClass =
+  'w-full rounded-xl border border-[var(--hairline)] bg-transparent px-4 py-3 text-sm text-[var(--fg)] outline-none transition-all duration-300 placeholder:text-[var(--fg)]/40 focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]';
+---
+
+<section id="contact" class="relative border-t border-[var(--hairline)] py-24 sm:py-32">
+  <div class="container-lux grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+    <!-- Left: intro + channels -->
+    <div>
+      <p class="eyebrow" data-scramble={ui.contact.eyebrow}>{ui.contact.eyebrow}</p>
+      <h2 class="text-display mt-5 text-4xl font-medium sm:text-5xl lg:text-6xl">
+        <span class="mask-line"><span>{ui.contact.title}</span></span>
+      </h2>
+      <p class="mt-6 max-w-md text-base leading-relaxed text-[var(--fg)]/70" data-reveal>
+        {ui.contact.subtitle}
+      </p>
+      <p class="mt-4 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--accent)]" data-reveal>
+        <span class="h-1.5 w-1.5 rounded-full bg-[#25D366]"></span>
+        {ui.contact.responseNote}
+      </p>
+
+      <ul class="mt-12 space-y-3" data-reveal-group>
+        {channels.map((c) => (
+          <li>
+            {c.href ? (
+              <a
+                href={c.href}
+                target={c.href.startsWith('http') ? '_blank' : undefined}
+                rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="group flex items-center gap-4 rounded-2xl border border-[var(--hairline)] p-4 transition-colors hover:border-[var(--accent)]/60"
+              >
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--hairline)] text-[var(--accent)]">
+                  <Icon name={c.icon} class="h-5 w-5" />
+                </span>
+                <span>
+                  <span class="block text-xs uppercase tracking-[0.16em] text-[var(--fg)]/50">{c.label}</span>
+                  <span class="mt-0.5 block text-sm font-semibold text-[var(--fg)]">{c.value}</span>
+                </span>
+                <Icon name="arrow-up-right" class="ml-auto h-4 w-4 text-[var(--fg)]/40 transition-colors group-hover:text-[var(--accent)]" />
+              </a>
+            ) : (
+              <div class="flex items-center gap-4 rounded-2xl border border-[var(--hairline)] p-4">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--hairline)] text-[var(--accent)]">
+                  <Icon name={c.icon} class="h-5 w-5" />
+                </span>
+                <span>
+                  <span class="block text-xs uppercase tracking-[0.16em] text-[var(--fg)]/50">{c.label}</span>
+                  <span class="mt-0.5 block text-sm font-semibold text-[var(--fg)]">{c.value}</span>
+                </span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Right: inquiry form -->
+    <div class="glass rounded-[28px] p-7 sm:p-10">
+      <form data-inquiry-form data-required={requiredText} data-phone-invalid={phoneInvalidText} novalidate class="space-y-5">
+        <div>
+          <label for="inquiry-name" class="mb-2 block text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg)]/60">
+            {ui.contact.form.name}
+          </label>
+          <input
+            id="inquiry-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder={ui.contact.form.namePlaceholder}
+            class={fieldClass}
+          />
+          <p data-error="name" class="mt-1.5 hidden text-xs text-red-500"></p>
+        </div>
+
+        <div>
+          <label for="inquiry-phone" class="mb-2 block text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg)]/60">
+            {ui.contact.form.phone}
+          </label>
+          <input
+            id="inquiry-phone"
+            name="phone"
+            type="tel"
+            autocomplete="tel"
+            placeholder={ui.contact.form.phonePlaceholder}
+            class={fieldClass}
+          />
+          <p data-error="phone" class="mt-1.5 hidden text-xs text-red-500"></p>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="inquiry-vertical" class="mb-2 block text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg)]/60">
+              {ui.contact.form.vertical}
+            </label>
+            <select id="inquiry-vertical" name="vertical" class={fieldClass}>
+              <option value="dental">{ui.contact.form.verticalDental}</option>
+              <option value="eye">{ui.contact.form.verticalEye}</option>
+              <option value="general">{ui.contact.form.verticalGeneral}</option>
+            </select>
+          </div>
+          <div>
+            <label for="inquiry-language" class="mb-2 block text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg)]/60">
+              {ui.contact.form.language}
+            </label>
+            <select id="inquiry-language" name="language" class={fieldClass}>
+              <option value="tr">{ui.languageNames.tr}</option>
+              <option value="en">{ui.languageNames.en}</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inquiry-notes" class="mb-2 block text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg)]/60">
+            {ui.contact.form.notes}
+          </label>
+          <textarea
+            id="inquiry-notes"
+            name="notes"
+            rows="4"
+            placeholder={ui.contact.form.notesPlaceholder}
+            class:list={[fieldClass, 'resize-none']}
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          data-submit
+          class="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-semibold text-[#0a0b0e] transition-all duration-300 hover:shadow-[0_12px_40px_var(--glow)]"
+        >
+          <span data-submit-label>{ui.contact.form.submit}</span>
+          <Icon name="arrow-right" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </button>
+      </form>
+
+      <!-- Success state -->
+      <div data-form-success class="hidden flex-col items-center py-6 text-center">
+        <span class="grid h-16 w-16 place-items-center rounded-full border border-[var(--accent)] text-[var(--accent)]">
+          <Icon name="check" class="h-8 w-8" />
+        </span>
+        <h3 class="mt-6 font-display text-3xl font-medium">{ui.contact.form.successTitle}</h3>
+        <p class="mt-3 max-w-sm text-sm leading-relaxed text-[var(--fg)]/70">{ui.contact.form.successBody}</p>
+        <a
+          href={waLink(ui.whatsapp.message)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-success-wa
+          data-wa-number={site.whatsappNumber}
+          data-wa-template={waTemplate}
+          class="mt-7 inline-flex items-center gap-2.5 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition-shadow hover:shadow-[0_12px_34px_rgba(37,211,102,0.35)]"
+        >
+          <Icon name="whatsapp" class="h-5 w-5" />
+          {ui.contact.form.successCta}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-inquiry-form]');
+  const success = document.querySelector<HTMLElement>('[data-form-success]');
+  const wa = document.querySelector<HTMLAnchorElement>('[data-success-wa]');
+
+  const requiredText = form?.dataset.required ?? '';
+  const phoneInvalidText = form?.dataset.phoneInvalid ?? '';
+
+  function setError(name: string, msg: string | null) {
+    const input = form?.querySelector<HTMLElement>(`[name="${name}"]`);
+    const err = form?.querySelector<HTMLElement>(`[data-error="${name}"]`);
+    input?.classList.toggle('!border-red-500', !!msg);
+    if (err) {
+      err.textContent = msg ?? '';
+      err.classList.toggle('hidden', !msg);
+    }
+  }
+
+  function validate(): { ok: boolean; name: string } {
+    let ok = true;
+    const name = (form?.querySelector<HTMLInputElement>('[name="name"]')?.value ?? '').trim();
+    const phone = (form?.querySelector<HTMLInputElement>('[name="phone"]')?.value ?? '').trim();
+
+    if (name.length < 2) {
+      setError('name', requiredText);
+      ok = false;
+    } else {
+      setError('name', null);
+    }
+
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 7 || !/^\+?[\d\s().-]+$/.test(phone)) {
+      setError('phone', phoneInvalidText);
+      ok = false;
+    } else {
+      setError('phone', null);
+    }
+    return { ok, name };
+  }
+
+  // Clear errors as the user types.
+  form?.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+    i.addEventListener('input', () => setError(i.name, null));
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const { ok, name } = validate();
+    if (!ok) return;
+
+    const select = form?.querySelector<HTMLSelectElement>('[name="vertical"]');
+    const vLabel = select?.selectedOptions?.[0]?.textContent ?? '';
+
+    if (wa) {
+      const template = wa.dataset.waTemplate ?? '';
+      const number = wa.dataset.waNumber ?? '';
+      const msg = template.replace('{name}', name).replace('{vertical}', vLabel);
+      wa.href = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
+    }
+
+    form?.classList.add('hidden');
+    success?.classList.remove('hidden');
+    success?.classList.add('flex');
+    success?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+</script>

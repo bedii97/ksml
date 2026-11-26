@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/sections/Hero.astro';
+import TickerBand from '../../components/sections/TickerBand.astro';
+import Treatments from '../../components/sections/Treatments.astro';
+import Journey from '../../components/sections/Journey.astro';
+import WhyUs from '../../components/sections/WhyUs.astro';
+import BlogPreview from '../../components/sections/BlogPreview.astro';
+import Contact from '../../components/sections/Contact.astro';
+import Footer from '../../components/sections/Footer.astro';
+import { getUI, locales, normalizeLocale, type Locale } from '../../i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang: Locale = normalizeLocale(Astro.params.lang);
+const ui = getUI(lang);
+---
+
+<BaseLayout lang={lang} isHome canonicalPath={`/${lang}`}>
+  <Hero lang={lang} />
+  <TickerBand lang={lang} />
+  <Treatments lang={lang} />
+  <Journey lang={lang} />
+  <WhyUs lang={lang} />
+  <BlogPreview lang={lang} />
+  <Contact lang={lang} />
+  <Footer lang={lang} isHome />
+</BaseLayout>

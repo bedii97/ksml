@@ -1,0 +1,70 @@
+---
+import Icon from '../ui/Icon.astro';
+import { getUI, local, type Locale } from '../../i18n';
+import { standards } from '../../data/standards';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = getUI(lang);
+---
+
+<section id="why" class="relative border-t border-[var(--hairline)] py-24 sm:py-32">
+  <div class="container-lux">
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+      <div>
+        <p class="eyebrow" data-scramble={ui.why.eyebrow}>{ui.why.eyebrow}</p>
+        <h2 class="text-display mt-5 text-4xl font-medium sm:text-5xl">
+          <span class="mask-line"><span>{ui.why.title}</span></span>
+        </h2>
+        <p class="mt-6 max-w-md text-base leading-relaxed text-[var(--fg)]/70" data-reveal>
+          {ui.why.subtitle}
+        </p>
+
+        <blockquote data-reveal class="mt-10 border-l border-[var(--accent)] pl-6">
+          <Icon name="quote" class="h-6 w-6 text-[var(--accent)]/60" />
+          <p class="mt-3 font-display text-xl italic leading-relaxed text-[var(--fg)]/80 sm:text-2xl">
+            {local(lang, { en: 'We do not treat patients. We orchestrate their care — end to end.', tr: 'Hastaları tedavi etmeyiz. Bakımlarını uçtan uca yönetiriz.' })}
+          </p>
+        </blockquote>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2" data-reveal-group>
+        {standards.map((s) => (
+          <div
+            data-tilt
+            class:list={[
+              'group relative flex flex-col rounded-[24px] border border-[var(--hairline)] p-7 transition-colors duration-500',
+              'hover:border-[var(--accent)]/60',
+            ]}
+          >
+            <span data-sheen class="pointer-events-none absolute inset-0 rounded-[24px] opacity-0 transition-opacity duration-300"></span>
+
+            <span class="relative grid h-12 w-12 place-items-center rounded-2xl border border-[var(--hairline)] text-[var(--accent)]">
+              <Icon name={s.icon} class="h-6 w-6" />
+            </span>
+
+            <h3 class="relative mt-6 font-display text-xl font-medium leading-snug">{local(lang, s.title)}</h3>
+            <p class="relative mt-3 text-sm leading-relaxed text-[var(--fg)]/65">{local(lang, s.description)}</p>
+
+            <div class="relative mt-auto pt-7">
+              <div class="flex items-baseline gap-2">
+                <span
+                  data-count={s.metric.value}
+                  data-prefix={s.metric.prefix}
+                  data-suffix={s.metric.suffix}
+                  class="font-mono text-4xl font-medium text-[var(--accent)]"
+                >
+                  0
+                </span>
+              </div>
+              <p class="mt-1 text-xs uppercase tracking-[0.16em] text-[var(--fg)]/50">{local(lang, s.metric.label)}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+---
+import Icon from '../ui/Icon.astro';
+import { getUI, local, type Locale } from '../../i18n';
+import { journeySteps } from '../../data/journey';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = getUI(lang);
+---
+
+<section id="process" data-journey class="relative border-t border-[var(--hairline)] py-24 sm:py-32">
+  <div class="container-lux">
+    <div class="max-w-2xl">
+      <p class="eyebrow" data-scramble={ui.journey.eyebrow}>{ui.journey.eyebrow}</p>
+      <h2 class="text-display mt-5 text-4xl font-medium sm:text-5xl lg:text-6xl">
+        <span class="mask-line"><span>{ui.journey.title}</span></span>
+      </h2>
+      <p class="mt-6 text-base leading-relaxed text-[var(--fg)]/70 sm:text-lg" data-reveal>
+        {ui.journey.subtitle}
+      </p>
+    </div>
+
+    <div class="relative mt-16">
+      <!-- Progress rail -->
+      <div class="absolute left-[19px] top-2 h-[calc(100%-16px)] w-px bg-[var(--hairline)] sm:left-[27px]">
+        <span
+          data-journey-progress
+          class="absolute inset-0 origin-top bg-gradient-to-b from-[var(--accent)] to-[var(--accent-bright)]"
+          style="transform: scaleY(0)"
+        ></span>
+      </div>
+
+      <ol class="space-y-14 sm:space-y-20">
+        {journeySteps.map((step) => (
+          <li class="relative pl-16 sm:pl-24">
+            <span class="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full border border-[var(--hairline)] bg-[var(--bg)] text-[var(--accent)] sm:h-14 sm:w-14">
+              <Icon name={step.icon} class="h-5 w-5 sm:h-6 sm:w-6" />
+            </span>
+
+            <div data-reveal>
+              <div class="flex items-baseline gap-4">
+                <span data-scramble={step.number} class="font-mono text-2xl font-medium text-[var(--accent)] sm:text-4xl">
+                  {step.number}
+                </span>
+                <h3 class="font-display text-2xl font-medium leading-tight sm:text-3xl">
+                  {local(lang, step.title)}
+                </h3>
+              </div>
+
+              <p class="mt-4 max-w-xl text-sm leading-relaxed text-[var(--fg)]/70 sm:text-base">
+                {local(lang, step.description)}
+              </p>
+
+              <ul class="mt-5 flex flex-wrap gap-2.5">
+                {step.points.map((p) => (
+                  <li class="flex items-center gap-2 rounded-full border border-[var(--hairline)] px-3.5 py-1.5 text-xs text-[var(--fg)]/70">
+                    <Icon name="check" class="h-3.5 w-3.5 text-[var(--accent)]" />
+                    {local(lang, p)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

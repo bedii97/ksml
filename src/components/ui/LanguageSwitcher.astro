@@ -1,0 +1,39 @@
+---
+import { localeLabels, pathForLocale, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const order: Locale[] = ['tr', 'en'];
+---
+
+<div
+  data-magnetic="0.25"
+  class="flex items-center rounded-full border border-[var(--hairline)] p-0.5"
+  role="group"
+  aria-label="Language"
+>
+  {
+    order.map((l) => {
+      const active = l === lang;
+      return (
+        <a
+          href={pathForLocale(l, path)}
+          lang={l}
+          aria-current={active ? 'true' : undefined}
+          class:list={[
+            'rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em] transition-all duration-300',
+            active
+              ? 'bg-[var(--accent)] text-[#0a0b0e]'
+              : 'text-[var(--fg)]/70 hover:text-[var(--accent)]',
+          ]}
+        >
+          {localeLabels[l]}
+        </a>
+      );
+    })
+  }
+</div>

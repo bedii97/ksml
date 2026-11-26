@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Footer from '../../../components/sections/Footer.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { getUI, locales, normalizeLocale, type Locale } from '../../../i18n';
+import { formatDate, readingTime } from '../../../lib/blog';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang: Locale = normalizeLocale(Astro.params.lang);
+const ui = getUI(lang);
+
+const posts = (await getCollection('blog', ({ data }) => data.locale === lang)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+
+type Category = 'dental' | 'eye' | 'travel';
+const cats: { id: Category | 'all'; label: string }[] = [
+  { id: 'all', label: ui.treatments.filterAll },
+  { id: 'dental', label: ui.categories.dental },
+  { id: 'eye', label: ui.categories.eye },
+  { id: 'travel', label: ui.categories.travel },
+];
+
+const categoryLabel = (c: Category) =>
+  c === 'dental' ? ui.categories.dental : c === 'eye' ? ui.categories.eye : ui.categories.travel;
+---
+
+<BaseLayout lang={lang} title={`${ui.blog.title} — KSMileStudio`} description={ui.blog.subtitle} canonicalPath={`/${lang}/blog`}>
+  <section class="relative overflow-hidden pt-36 pb-16 sm:pt-44">
+    <div
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--glow),transparent_55%)]"
+      aria-hidden="true"
+    ></div>
+    <div class="container-lux relative">
+      <a href={`/${lang}`} class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--fg)]/60 transition-colors hover:text-[var(--accent)]">
+        <Icon name="chevron-left" class="h-4 w-4" />
+        KSMileStudio
+      </a>
+      <p class="eyebrow mt-8" data-scramble={ui.blog.eyebrow}>{ui.blog.eyebrow}</p>
+      <h1 class="text-display mt-5 max-w-3xl text-4xl font-medium sm:text-6xl">
+        <span class="mask-line"><span>{ui.blog.title}</span></span>
+      </h1>
+      <p class="mt-6 max-w-xl text-base leading-relaxed text-[var(--fg)]/70 sm:text-lg" data-reveal>
+        {ui.blog.subtitle}
+      </p>
+
+      <!-- Category filter -->
+      <div class="mt-10 flex flex-wrap gap-2.5" data-reveal-group>
+        {cats.map((c) => (
+          <button
+            type="button"
+            data-blog-filter
+            data-filter-value={c.id}
+            class:list={[
+              'rounded-full border px-5 py-2 text-sm font-medium transition-all duration-300',
+              c.id === 'all'
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[#0a0b0e]'
+                : 'border-[var(--hairline)] text-[var(--fg)]/70 hover:border-[var(--accent)] hover:text-[var(--accent)]',
+            ]}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="relative pb-24 sm:pb-32">
+    <div class="container-lux">
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <a
+            href={`/${lang}/blog/${post.data.path}`}
+            data-blog-card
+            data-filter={post.data.category}
+            class:list={[
+              'group relative flex flex-col rounded-[24px] border border-[var(--hairline)] p-7 transition-all duration-500',
+              'hover:-translate-y-1 hover:border-[var(--accent)]/60 hover:shadow-[0_28px_60px_-24px_var(--glow)]',
+            ]}
+          >
+            <div class="flex items-center justify-between">
+              <span class="rounded-full border border-[var(--hairline)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
+                {categoryLabel(post.data.category)}
+              </span>
+              {post.data.featured && (
+                <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg)]/45">★ {ui.blog.featured}</span>
+              )}
+            </div>
+
+            <h2 class="mt-6 font-display text-2xl font-medium leading-snug text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]">
+              {post.data.title}
+            </h2>
+            <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--fg)]/65">{post.data.excerpt}</p>
+
+            <div class="mt-auto flex items-center justify-between pt-7">
+              <span class="flex items-center gap-1.5 font-mono text-[11px] text-[var(--fg)]/50">
+                <Icon name="clock" class="h-3.5 w-3.5" />
+                {formatDate(post.data.publishedAt, lang)} · {readingTime(post.body)} {ui.blog.readTime}
+              </span>
+              <Icon name="arrow-up-right" class="h-4 w-4 text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer lang={lang} />
+
+  <script>
+    const buttons = document.querySelectorAll<HTMLElement>('[data-blog-filter]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const value = btn.dataset.filterValue || 'all';
+        buttons.forEach((b) => {
+          const active = b.dataset.filterValue === value;
+          b.classList.toggle('border-[var(--accent)]', active);
+          b.classList.toggle('bg-[var(--accent)]', active);
+          b.classList.toggle('text-[#0a0b0e]', active);
+          b.classList.toggle('border-[var(--hairline)]', !active);
+          b.classList.toggle('text-[var(--fg)]/70', !active);
+        });
+        document.querySelectorAll<HTMLElement>('[data-blog-card]').forEach((el) => {
+          el.classList.toggle('hidden', value !== 'all' && el.dataset.filter !== value);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from '../ui/Icon.astro';
+import { getUI, type Locale } from '../../i18n';
+import { formatDate, readingTime } from '../../lib/blog';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = getUI(lang);
+
+const posts = (await getCollection('blog', ({ data }) => data.locale === lang))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 3);
+
+const categoryLabel = (c: 'dental' | 'eye' | 'travel') =>
+  c === 'dental' ? ui.categories.dental : c === 'eye' ? ui.categories.eye : ui.categories.travel;
+---
+
+<section id="blog" class="relative border-t border-[var(--hairline)] py-24 sm:py-32">
+  <div class="container-lux">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-xl">
+        <p class="eyebrow" data-scramble={ui.blog.eyebrow}>{ui.blog.eyebrow}</p>
+        <h2 class="text-display mt-5 text-4xl font-medium sm:text-5xl lg:text-6xl">
+          <span class="mask-line"><span>{ui.blog.title}</span></span>
+        </h2>
+        <p class="mt-6 text-base leading-relaxed text-[var(--fg)]/70" data-reveal>{ui.blog.subtitle}</p>
+      </div>
+      <a
+        href={`/${lang}/blog`}
+        data-magnetic="0.35"
+        class="inline-flex items-center gap-2.5 rounded-full border border-[var(--hairline)] px-6 py-3 text-sm font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      >
+        {ui.blog.viewAll}
+        <Icon name="arrow-right" class="h-4 w-4" />
+      </a>
+    </div>
+
+    <div class="mt-14 grid gap-5 md:grid-cols-3" data-reveal-group>
+      {posts.map((post) => (
+        <a
+          href={`/${lang}/blog/${post.data.path}`}
+          data-cursor={ui.blog.readMore}
+          class:list={[
+            'group relative flex flex-col rounded-[24px] border border-[var(--hairline)] p-7 transition-all duration-500',
+            'hover:-translate-y-1 hover:border-[var(--accent)]/60 hover:shadow-[0_28px_60px_-24px_var(--glow)]',
+          ]}
+        >
+          <div class="flex items-center justify-between">
+            <span class="rounded-full border border-[var(--hairline)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
+              {categoryLabel(post.data.category)}
+            </span>
+            <span class="flex items-center gap-1.5 font-mono text-[11px] text-[var(--fg)]/50">
+              <Icon name="clock" class="h-3.5 w-3.5" />
+              {readingTime(post.body)} {ui.blog.readTime}
+            </span>
+          </div>
+
+          <h3 class="mt-6 font-display text-2xl font-medium leading-snug text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]">
+            {post.data.title}
+          </h3>
+          <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--fg)]/65">{post.data.excerpt}</p>
+
+          <div class="mt-auto flex items-center justify-between pt-7">
+            <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg)]/50">
+              {formatDate(post.data.publishedAt, lang)}
+            </span>
+            <Icon name="arrow-up-right" class="h-4 w-4 text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

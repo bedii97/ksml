@@ -1,0 +1,11 @@
+---
+/**
+ * Hero WebGL canvas.
+ *
+ * Renders the canvas element that `src/scripts/three-scene.ts` mounts into.
+ * The scene itself is code-split and lazy-initialized from `src/scripts/main.ts`
+ * (see `initHero`), so non-hero pages never download Three.js.
+ */
+---
+
+<canvas data-hero-canvas class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>

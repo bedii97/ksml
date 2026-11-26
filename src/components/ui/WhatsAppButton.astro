@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { getUI, type Locale } from '../../i18n';
+import { waLink } from '../../data/site';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = getUI(lang);
+const href = waLink(ui.whatsapp.message);
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-magnetic="0.4"
+  aria-label={ui.whatsapp.tooltip}
+  class="group fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-full glass px-4 py-3.5 shadow-[0_14px_44px_rgba(0,0,0,0.18)] transition-shadow hover:shadow-[0_16px_50px_var(--glow)] sm:bottom-7 sm:right-7"
+>
+  <span class="relative grid h-6 w-6 place-items-center text-[#25D366]">
+    <Icon name="whatsapp" class="h-6 w-6" />
+    <span class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#25D366] ring-2 ring-[var(--bg)]"></span>
+  </span>
+  <span
+    class="max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold text-[var(--fg)] opacity-0 transition-all duration-500 group-hover:max-w-[200px] group-hover:opacity-100"
+  >
+    {ui.whatsapp.tooltip}
+  </span>
+</a>
